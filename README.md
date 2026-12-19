@@ -1,4 +1,4 @@
-# 📰 News Article Summarization with T5
+﻿# 📰 News Article Summarization with T5
 
 A PyTorch fine-tuning pipeline that teaches Google's **T5** transformer to turn long news articles into short highlight-style summaries.
 
@@ -61,8 +61,8 @@ flowchart LR
 ## How to run
 
 ```bash
-git clone https://github.com/nourhanshaaban233-hub/t5-news-summarization.git
-cd t5-news-summarization
+git clone https://github.com/nourhanshaaban233-hub/news-summarization-t5-transformer.git
+cd news-summarization-t5-transformer
 pip install -r requirements.txt
 jupyter lab notebooks/t5_news_article_summarization.ipynb
 ```

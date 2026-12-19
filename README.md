@@ -5,7 +5,7 @@ A PyTorch fine-tuning pipeline that teaches Google's **T5** transformer to turn 
 ![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-Training%20loop-EE4C2C?logo=pytorch&logoColor=white)
 ![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Transformers-FFD21E?logo=huggingface&logoColor=black)
-![Status](https://img.shields.io/badge/Status-Training%20pipeline-A1600F)
+![ROUGE-1](https://img.shields.io/badge/ROUGE--1-0.339-0A7D70)
 
 ---
 
@@ -30,20 +30,31 @@ flowchart LR
     E --> F[T5-small<br/>encoder–decoder]
     F --> G[Cross-entropy loss<br/>AdamW + linear schedule]
     G --> H[Train & validation<br/>loss tracker]
-    F -.next step.-> I[Generate summaries<br/>+ ROUGE evaluation]
+    F --> I[Beam search generation<br/>4 beams, ≤ 40 tokens]
+    I --> J[Evaluation<br/>ROUGE · perplexity · BERTScore]
 ```
+
+## Results (one epoch, t5-small, validation set)
+
+| Metric | Score | Meaning |
+|---|---|---|
+| **ROUGE-1** | **0.339** | ~34% unigram overlap with the human highlights |
+| **ROUGE-2** | **0.160** | ~16% bigram overlap |
+| **ROUGE-L** | **0.319** | Longest-common-subsequence overlap |
+| **Perplexity** | **4.24** | How confidently the model predicts the reference summary (lower is better) |
+| BERTScore | computed in the notebook | Semantic similarity using BERT embeddings |
 
 ## How it works
 
 1. **Prepare the data.** Lower-case the articles and highlights, collapse extra whitespace, then split into training and validation sets.
 2. **Tokenise.** A custom `ArticleSummaryDataset` encodes each article and its target summary with fixed-length padding and truncation, and returns input IDs and attention masks.
-3. **Train.** Custom `train_batch` and `validate_batch` functions run the model on GPU, with a small `TrainingProgressTracker` that logs train and validation loss as it goes. The first logged training loss is about 2.43.
+3. **Train.** Custom `train_batch` and `validate_batch` functions run the model on GPU, with a small `TrainingProgressTracker` that logs train and validation loss as it goes.
+4. **Generate.** Beam search (4 beams, early stopping, at most 40 tokens) writes a summary for every validation article.
+5. **Evaluate.** ROUGE-1/2/L for word overlap, perplexity for fluency and BERTScore for meaning. Each metric is explained in the notebook.
 
-## Status and next steps
+## Next steps
 
-The training pipeline is complete. Next:
-- Train for several epochs and save the fine-tuned model.
-- **Generate summaries** for unseen articles and score them with **ROUGE-1/2/L**.
+- Train for more epochs. One epoch already gives ROUGE-1 ≈ 0.34.
 - Compare `t5-small` with `t5-base` / `flan-t5`.
 - Serve the model behind a small API.
 

@@ -1,25 +1,41 @@
-﻿# 📰 News Article Summarization with T5
+# 📰 News Summarization with T5
 
-A PyTorch fine-tuning pipeline that teaches Google's **T5** transformer to turn long news articles into short highlight-style summaries.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
+  <img src="assets/overview-light.svg" width="100%" alt="A small language model learns to write the highlights. A long article goes into the small T5 model and a short summary comes out. 229,690 articles to learn from. 0.34 ROUGE-1, one training round.">
+</picture>
 
-![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-Training%20loop-EE4C2C?logo=pytorch&logoColor=white)
-![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Transformers-FFD21E?logo=huggingface&logoColor=black)
-![ROUGE-1](https://img.shields.io/badge/ROUGE--1-0.339-0A7D70)
+A small language model learns to turn a long news article into a few highlight sentences.
+
+- **Problem:** Reading full articles takes time, and the ready-made T5 model was not trained for this highlight style.
+- **Approach:** Trained T5-small on 229,690 news articles with human-written highlights, using a training loop written by hand in PyTorch.
+- **Result:** After one training round, the summaries score 0.34 on ROUGE-1, which measures shared words with the human highlights (0 = none, 1 = the same words). It is a working first version, with clear room to improve.
+
+**[Open the notebook](notebooks/t5_news_article_summarization.ipynb)** · [Run it yourself](#how-to-run)
+
+*Python, PyTorch, Hugging Face Transformers · CNN / Daily Mail style articles*
 
 ---
 
-## Overview
+## Results in detail
 
-| | |
-|---|---|
-| **Data** | ~287K news articles with human-written highlights (CNN / Daily Mail format): `article` → `highlights` |
-| **Split** | 229,690 training / 57,423 validation articles (80/20) |
-| **Model** | `t5-small` (`T5ForConditionalGeneration`) with `T5Tokenizer` |
-| **Training** | Hand-written PyTorch loop, AdamW (lr 3e-5), linear learning-rate schedule, GPU |
-| **Lengths** | Articles truncated to 512 tokens, summaries to 40 tokens |
+| Metric | Score | Meaning |
+|---|---|---|
+| **ROUGE-1** | **0.339** | ~34% unigram overlap with the human highlights |
+| **ROUGE-2** | **0.160** | ~16% bigram overlap |
+| **ROUGE-L** | **0.319** | Longest-common-subsequence overlap |
+| **Perplexity** | **4.24** | How confidently the model predicts the reference summary (lower is better) |
+| BERTScore | computed in the notebook | Semantic similarity using BERT embeddings |
 
-## Architecture
+## The data and the model
+
+- **Data:** ~287K news articles with human-written highlights (CNN / Daily Mail format): `article` → `highlights`
+- **Split:** 229,690 training / 57,423 validation articles (80/20)
+- **Model:** `t5-small` (`T5ForConditionalGeneration`) with `T5Tokenizer`
+- **Training:** Hand-written PyTorch loop, AdamW (lr 3e-5), linear learning-rate schedule, GPU
+- **Lengths:** Articles truncated to 512 tokens, summaries to 40 tokens
+
+## How it works
 
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
@@ -49,17 +65,7 @@ flowchart LR
     class G c6
 ```
 
-## Results (one epoch, t5-small, validation set)
-
-| Metric | Score | Meaning |
-|---|---|---|
-| **ROUGE-1** | **0.339** | ~34% unigram overlap with the human highlights |
-| **ROUGE-2** | **0.160** | ~16% bigram overlap |
-| **ROUGE-L** | **0.319** | Longest-common-subsequence overlap |
-| **Perplexity** | **4.24** | How confidently the model predicts the reference summary (lower is better) |
-| BERTScore | computed in the notebook | Semantic similarity using BERT embeddings |
-
-## How it works
+## Step by step
 
 1. **Prepare the data.** Lower-case the articles and highlights, collapse extra whitespace, then split into training and validation sets.
 2. **Tokenise.** A custom `ArticleSummaryDataset` encodes each article and its target summary with fixed-length padding and truncation, and returns input IDs and attention masks.
@@ -69,7 +75,7 @@ flowchart LR
 
 ## Next steps
 
-- Train for more epochs. One epoch already gives ROUGE-1 ≈ 0.34.
+- Train for more rounds, and compare with a simple baseline: the first three sentences of the article.
 - Compare `t5-small` with `t5-base` / `flan-t5`.
 - Serve the model behind a small API.
 
@@ -82,8 +88,8 @@ pip install -r requirements.txt
 jupyter lab notebooks/t5_news_article_summarization.ipynb
 ```
 
-Place the training file as `TRAIN.csv`, with columns `id`, `article` and `highlights`, next to the notebook. The public [CNN/DailyMail dataset](https://huggingface.co/datasets/cnn_dailymail) has this format. A GPU is recommended.
+Place the training file as `TRAIN.csv`, with columns `id`, `article` and `highlights`, next to the notebook. The public [CNN/DailyMail dataset](https://huggingface.co/datasets/abisee/cnn_dailymail) has this format. A GPU is recommended.
 
 ---
 
-**Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221)
+**Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221) · [More projects](https://github.com/nourhanshaaban233-hub)

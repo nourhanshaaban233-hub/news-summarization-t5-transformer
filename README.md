@@ -1,9 +1,11 @@
 # 📰 News Summarization with T5
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
-  <img src="assets/overview-light.svg" width="100%" alt="A small language model learns to write the highlights. A long article goes into the small T5 model and a short summary comes out. 229,690 articles to learn from. 0.34 ROUGE-1, one training round.">
+  <img src="assets/overview-light.svg" width="480" alt="A small language model learns to write the highlights. A long article goes into the small T5 model and a short summary comes out. 229,690 articles to learn from. 0.34 ROUGE-1, one training round.">
 </picture>
+</p>
 
 A small language model learns to turn a long news article into a few highlight sentences.
 
